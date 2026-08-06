@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Grammar Quest — Introducing Self</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0c1526;
+    --bg-grid: #101d33;
+    --surface: #15233c;
+    --surface-2: #1b2c49;
+    --line: #2a3f61;
+    --text: #eaf2ff;
+    --muted: #8ba0c2;
+    --cyan: #4fd8d1;
+    --amber: #ffb454;
+    --green: #4ade80;
+    --red: #f87171;
+    --radius: 10px;
+  }
+  *{ box-sizing: border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(1100px 600px at 15% -10%, #16294a 0%, transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, #142338 0%, transparent 55%),
+      var(--bg);
+    font-family:'Inter', sans-serif;
+    color: var(--text);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 28px 16px;
+    position:relative;
+    overflow-x:hidden;
+  }
+  /* faint circuit-grid backdrop */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+    background-size: 42px 42px;
+    opacity:0.35;
+    pointer-events:none;
+    mask-image: radial-gradient(circle at 50% 20%, black, transparent 75%);
+  }
+  .wrap{ width:100%; max-width: 560px; position:relative; z-index:1; }
+
+  .eyebrow{
+    display:flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px; letter-spacing:.12em; text-transform:uppercase;
+    color: var(--cyan); margin-bottom:10px;
+  }
+  .eyebrow .dot{ width:7px; height:7px; border-radius:50%; background:var(--cyan); box-shadow:0 0 10px var(--cyan); }
+
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-size: 30px; line-height:1.15; margin:0 0 6px;
+    letter-spacing: -0.01em;
+  }
+  h1 span{ color: var(--amber); }
+  .subtitle{ color: var(--muted); font-size:14.5px; margin-bottom:22px; }
+
+  .card{
+    background: linear-gradient(180deg, var(--surface), var(--surface-2));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 26px;
+    box-shadow: 0 20px 50px -20px rgba(0,0,0,0.6);
+  }
+
+  /* ---- Start screen ---- */
+  label{
+    display:block; font-size:12.5px; font-weight:600; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.08em; margin-bottom:8px;
+  }
+  .field{ margin-bottom:18px; }
+  input[type="text"], select{
+    width:100%; padding:13px 14px; border-radius:8px;
+    background: #0f1c30; border:1px solid var(--line); color:var(--text);
+    font-family:'Inter', sans-serif; font-size:15px; outline:none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+    appearance:none;
+  }
+  input[type="text"]:focus, select:focus{
+    border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(79,216,209,0.15);
+  }
+  select{
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'><path d='M1 1l6 6 6-6' stroke='%238ba0c2' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat:no-repeat; background-position: right 14px center;
+    padding-right: 38px;
+  }
+  .class-grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; }
+  .class-opt{
+    padding:12px 6px; text-align:center; border-radius:8px; cursor:pointer;
+    border:1px solid var(--line); background:#0f1c30; font-family:'JetBrains Mono', monospace;
+    font-size:13px; color:var(--muted); transition: all .15s ease; user-select:none;
+  }
+  .class-opt.active{ border-color: var(--cyan); color:var(--cyan); background: rgba(79,216,209,0.08); box-shadow: 0 0 0 3px rgba(79,216,209,0.12); }
+
+  button.primary{
+    width:100%; padding:15px; border:none; border-radius:8px; margin-top:6px;
+    background: linear-gradient(135deg, var(--cyan), #38b6b0);
+    color:#06251f; font-weight:700; font-size:15px; cursor:pointer;
+    font-family:'Space Grotesk', sans-serif; letter-spacing:.01em;
+    transition: transform .12s ease, filter .12s ease;
+  }
+  button.primary:hover{ filter:brightness(1.06); transform: translateY(-1px); }
+  button.primary:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
+  .hint{ font-size:12.5px; color:var(--muted); margin-top:12px; text-align:center; }
+
+  /* ---- Quiz screen ---- */
+  .hidden{ display:none !important; }
+  .hud{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; gap:12px; }
+  .hud-id{ font-size:13px; color:var(--muted); }
+  .hud-id b{ color:var(--text); }
+  .timer{
+    width:38px; height:38px; border-radius:50%; position:relative; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono', monospace; font-size:13px; font-weight:600;
+    background: conic-gradient(var(--cyan) calc(var(--pct,100) * 1%), #0f1c30 0);
+    transition: background .2s linear;
+  }
+  .timer::after{
+    content:""; position:absolute; inset:3px; border-radius:50%; background: var(--surface-2);
+  }
+  .timer span{ position:relative; z-index:1; }
+  .timer.low{ --tick-color: var(--red); }
+  .timer.low span{ color: var(--red); }
+
+  .track{
+    display:flex; gap:4px; margin-bottom:22px;
+  }
+  .seg{ flex:1; height:5px; border-radius:3px; background: var(--line); }
+  .seg.done{ background: var(--cyan); }
+  .seg.current{ background: var(--amber); }
+
+  .category{
+    display:inline-block; font-family:'JetBrains Mono', monospace; font-size:11px;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--amber);
+    border:1px solid rgba(255,180,84,0.35); background: rgba(255,180,84,0.08);
+    padding:4px 10px; border-radius:999px; margin-bottom:14px;
+  }
+  .question{ font-size:19px; line-height:1.5; margin-bottom:22px; font-weight:500; }
+  .question em{ color:var(--cyan); font-style:normal; }
+
+  .options{ display:flex; flex-direction:column; gap:10px; }
+  .opt{
+    text-align:left; padding:14px 16px; border-radius:8px; border:1px solid var(--line);
+    background:#0f1c30; color:var(--text); font-size:15px; cursor:pointer;
+    display:flex; align-items:center; gap:12px; font-family:'Inter', sans-serif;
+    transition: all .12s ease;
+  }
+  .opt .letter{
+    width:26px; height:26px; border-radius:6px; background:var(--surface-2); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono', monospace;
+    font-size:12.5px; color:var(--muted); flex-shrink:0;
+  }
+  .opt:hover:not(.locked){ border-color:var(--cyan); background: rgba(79,216,209,0.06); }
+  .opt.correct{ border-color:var(--green); background: rgba(74,222,128,0.12); }
+  .opt.correct .letter{ background:var(--green); color:#062615; border-color:var(--green); }
+  .opt.wrong{ border-color:var(--red); background: rgba(248,113,113,0.12); }
+  .opt.wrong .letter{ background:var(--red); color:#2a0a0a; border-color:var(--red); }
+  .opt.locked{ cursor:default; }
+
+  .feedback{ margin-top:16px; font-size:13.5px; color:var(--muted); min-height:20px; }
+  .feedback.ok{ color:var(--green); }
+  .feedback.no{ color:var(--red); }
+
+  .score-strip{ font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--cyan); }
+
+  /* ---- End screen ---- */
+  .result-hero{ text-align:center; margin-bottom:22px; }
+  .big-score{
+    font-family:'Space Grotesk', sans-serif; font-size:56px; font-weight:700; line-height:1;
+    background: linear-gradient(135deg, var(--cyan), var(--amber));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .big-score-label{ font-size:13px; color:var(--muted); margin-top:6px; }
+  .badge{
+    display:inline-block; margin-top:14px; padding:7px 16px; border-radius:999px;
+    font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:.05em;
+    border:1px solid var(--line); background:var(--surface-2);
+  }
+  .stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:22px 0; }
+  .stat{ background:#0f1c30; border:1px solid var(--line); border-radius:8px; padding:14px 10px; text-align:center; }
+  .stat .n{ font-family:'JetBrains Mono', monospace; font-size:20px; color:var(--text); }
+  .stat .l{ font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-top:4px; }
+
+  .send-status{ font-size:13px; text-align:center; margin-top:14px; min-height:18px; color:var(--muted); }
+  .send-status.ok{ color:var(--green); }
+  .send-status.err{ color:var(--red); }
+  .btn-row{ display:flex; gap:10px; margin-top:6px; }
+  button.secondary{
+    flex:1; padding:14px; border-radius:8px; cursor:pointer; font-family:'Space Grotesk', sans-serif;
+    font-weight:600; font-size:14px; background:transparent; border:1px solid var(--line); color:var(--text);
+  }
+  button.secondary:hover{ border-color:var(--cyan); color:var(--cyan); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; }
+  }
+  @media (max-width:420px){
+    h1{ font-size:24px; }
+    .big-score{ font-size:44px; }
+    .class-grid{ grid-template-columns:1fr 1fr 1fr; }
+    .class-opt{ font-size:11.5px; padding:10px 4px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow"><span class="dot"></span>SMK · BAHASA INGGRIS · X AKL / X TJKT</div>
+  <h1>Grammar <span>Quest</span></h1>
+  <div class="subtitle">Latihan interaktif: Introducing Self · To Be · To Do · Question Words</div>
+
+  <!-- START SCREEN -->
+  <div class="card" id="screen-start">
+    <div class="field">
+      <label for="inp-nama">Nama Lengkap</label>
+      <input type="text" id="inp-nama" placeholder="Tulis nama kamu..." autocomplete="off" />
+    </div>
+    <div class="field">
+      <label>Pilih Kelas</label>
+      <div class="class-grid" id="class-grid">
+        <div class="class-opt" data-class="X AKL">X AKL</div>
+        <div class="class-opt" data-class="X TJKT 1">X TJKT 1</div>
+        <div class="class-opt" data-class="X TJKT 2">X TJKT 2</div>
+      </div>
+    </div>
+    <button class="primary" id="btn-start" disabled>Mulai Petualangan →</button>
+    <div class="hint">15 soal · sekitar 10 menit · hasil otomatis terekam untuk gurumu</div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div class="card hidden" id="screen-quiz">
+    <div class="hud">
+      <div class="hud-id">Soal <b id="q-index">1</b>/<span id="q-total">15</span> &nbsp;·&nbsp; <span class="score-strip" id="score-strip">Skor: 0</span></div>
+      <div class="timer" id="timer"><span id="timer-text">20</span></div>
+    </div>
+    <div class="track" id="track"></div>
+    <div class="category" id="q-category">TO BE</div>
+    <div class="question" id="q-text">Loading...</div>
+    <div class="options" id="q-options"></div>
+    <div class="feedback" id="q-feedback"></div>
+  </div>
+
+  <!-- END SCREEN -->
+  <div class="card hidden" id="screen-end">
+    <div class="result-hero">
+      <div class="big-score" id="final-score">0/15</div>
+      <div class="big-score-label">Jawaban benar</div>
+      <div class="badge" id="final-badge">—</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n" id="stat-percent">0%</div><div class="l">Akurasi</div></div>
+      <div class="stat"><div class="n" id="stat-time">0s</div><div class="l">Waktu</div></div>
+      <div class="stat"><div class="n" id="stat-name">-</div><div class="l">Kelas</div></div>
+    </div>
+    <button class="primary" id="btn-send">Kirim Hasil ke Guru</button>
+    <div class="send-status" id="send-status"></div>
+    <div class="btn-row">
+      <button class="secondary" id="btn-restart">Main Lagi</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   KONFIGURASI PENGIRIMAN KE GOOGLE SHEET
+   Ganti nilai di bawah ini dengan URL Web App Apps Script
+   kamu (lihat panduan yang menyertai file ini).
+   ========================================================= */
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyP1um0c-KYCX7Losn4r9PilV85lIwe9oUP7TEITiy-0eRIa8weJ8XE1x5VFVowXngmNA/exec";
+
+/* =========================================================
+   BANK SOAL
+   ========================================================= */
+const QUESTIONS = [
+  { cat:"TO BE", text:"Hello, my name ___ Rina.", options:["am","is","are"], correct:1 },
+  { cat:"TO BE", text:"I ___ a student of SMK Negeri 2.", options:["am","is","are"], correct:0 },
+  { cat:"TO BE", text:"This is my friend, Doni. He ___ from Surabaya.", options:["am","is","are"], correct:1 },
+  { cat:"TO BE", text:"We ___ students of Accounting major.", options:["am","is","are"], correct:2 },
+  { cat:"TO BE", text:"___ you a student of SMK Negeri 1?", options:["Am","Is","Are"], correct:2 },
+  { cat:"TO DO", text:"___ you live in Surabaya?", options:["Do","Does","Is"], correct:0 },
+  { cat:"TO DO", text:"___ your friend study at SMK Negeri 3?", options:["Do","Does","Are"], correct:1 },
+  { cat:"TO DO", text:"Where ___ you come from?", options:["do","does","is"], correct:0 },
+  { cat:"TO DO", text:"___ they join the PKL program this semester?", options:["Do","Does","Is"], correct:0 },
+  { cat:"TO DO", text:"What major ___ she take at school?", options:["do","does","is"], correct:1 },
+  { cat:"KATA TANYA", text:"___ is your name?", options:["What","Where","Who"], correct:0 },
+  { cat:"KATA TANYA", text:"___ are you from?", options:["What","Where","How"], correct:1 },
+  { cat:"KATA TANYA", text:"___ old are you? — I am sixteen years old.", options:["What","How","Who"], correct:1 },
+  { cat:"KATA TANYA", text:"___ is that boy? — He is my classmate.", options:["Who","What","Where"], correct:0 },
+  { cat:"KATA TANYA", text:"___ are you today? — I am fine, thank you.", options:["What","How","Where"], correct:1 },
+];
+
+const TIME_PER_QUESTION = 20;
+
+let state = {
+  nama:"", kelas:"", current:0, score:0, startedAt:0, timer:null, timeLeft:TIME_PER_QUESTION, locked:false
+};
+
+/* ---------- START SCREEN ---------- */
+const classGrid = document.getElementById("class-grid");
+const inpNama = document.getElementById("inp-nama");
+const btnStart = document.getElementById("btn-start");
+
+classGrid.addEventListener("click", (e) => {
+  const opt = e.target.closest(".class-opt");
+  if(!opt) return;
+  [...classGrid.children].forEach(c => c.classList.remove("active"));
+  opt.classList.add("active");
+  state.kelas = opt.dataset.class;
+  validateStart();
+});
+inpNama.addEventListener("input", validateStart);
+
+function validateStart(){
+  state.nama = inpNama.value.trim();
+  btnStart.disabled = !(state.nama.length > 1 && state.kelas);
+}
+
+btnStart.addEventListener("click", () => {
+  document.getElementById("screen-start").classList.add("hidden");
+  document.getElementById("screen-quiz").classList.remove("hidden");
+  document.getElementById("q-total").textContent = QUESTIONS.length;
+  buildTrack();
+  state.startedAt = Date.now();
+  loadQuestion();
+});
+
+/* ---------- QUIZ SCREEN ---------- */
+const trackEl = document.getElementById("track");
+const qIndexEl = document.getElementById("q-index");
+const qCategoryEl = document.getElementById("q-category");
+const qTextEl = document.getElementById("q-text");
+const qOptionsEl = document.getElementById("q-options");
+const qFeedbackEl = document.getElementById("q-feedback");
+const scoreStripEl = document.getElementById("score-strip");
+const timerEl = document.getElementById("timer");
+const timerTextEl = document.getElementById("timer-text");
+
+function buildTrack(){
+  trackEl.innerHTML = "";
+  QUESTIONS.forEach(() => {
+    const seg = document.createElement("div");
+    seg.className = "seg";
+    trackEl.appendChild(seg);
+  });
+}
+
+function updateTrack(){
+  [...trackEl.children].forEach((seg, i) => {
+    seg.classList.remove("done","current");
+    if(i < state.current) seg.classList.add("done");
+    else if(i === state.current) seg.classList.add("current");
+  });
+}
+
+function loadQuestion(){
+  state.locked = false;
+  const q = QUESTIONS[state.current];
+  qIndexEl.textContent = state.current + 1;
+  qCategoryEl.textContent = q.cat;
+  qTextEl.textContent = q.text;
+  scoreStripEl.textContent = "Skor: " + state.score;
+  updateTrack();
+
+  qOptionsEl.innerHTML = "";
+  const letters = ["A","B","C"];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement("div");
+    btn.className = "opt";
+    btn.innerHTML = `<span class="letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.addEventListener("click", () => selectAnswer(i, btn));
+    qOptionsEl.appendChild(btn);
+  });
+  qFeedbackEl.textContent = "";
+  qFeedbackEl.className = "feedback";
+
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(state.timer);
+  state.timeLeft = TIME_PER_QUESTION;
+  timerEl.classList.remove("low");
+  updateTimerUI();
+  state.timer = setInterval(() => {
+    state.timeLeft--;
+    updateTimerUI();
+    if(state.timeLeft <= 5) timerEl.classList.add("low");
+    if(state.timeLeft <= 0){
+      clearInterval(state.timer);
+      if(!state.locked) selectAnswer(-1, null);
+    }
+  }, 1000);
+}
+
+function updateTimerUI(){
+  const pct = Math.max(0, (state.timeLeft / TIME_PER_QUESTION) * 100);
+  timerEl.style.setProperty("--pct", pct);
+  timerTextEl.textContent = state.timeLeft;
+}
+
+function selectAnswer(chosenIndex, btnEl){
+  if(state.locked) return;
+  state.locked = true;
+  clearInterval(state.timer);
+  const q = QUESTIONS[state.current];
+  const opts = [...qOptionsEl.children];
+  opts.forEach(o => o.classList.add("locked"));
+
+  if(chosenIndex === q.correct){
+    if(btnEl) btnEl.classList.add("correct");
+    state.score++;
+    qFeedbackEl.textContent = "✔ Benar!";
+    qFeedbackEl.className = "feedback ok";
+  } else {
+    if(btnEl) btnEl.classList.add("wrong");
+    opts[q.correct].classList.add("correct");
+    qFeedbackEl.textContent = chosenIndex === -1 ? "⏱ Waktu habis — jawaban benar: " + q.options[q.correct] : "✘ Kurang tepat — jawaban benar: " + q.options[q.correct];
+    qFeedbackEl.className = "feedback no";
+  }
+  scoreStripEl.textContent = "Skor: " + state.score;
+
+  setTimeout(() => {
+    state.current++;
+    if(state.current < QUESTIONS.length){
+      loadQuestion();
+    } else {
+      finishQuiz();
+    }
+  }, 1100);
+}
+
+/* ---------- END SCREEN ---------- */
+function finishQuiz(){
+  clearInterval(state.timer);
+  document.getElementById("screen-quiz").classList.add("hidden");
+  document.getElementById("screen-end").classList.remove("hidden");
+
+  const total = QUESTIONS.length;
+  const percent = Math.round((state.score / total) * 100);
+  const elapsed = Math.round((Date.now() - state.startedAt) / 1000);
+
+  document.getElementById("final-score").textContent = state.score + "/" + total;
+  document.getElementById("stat-percent").textContent = percent + "%";
+  document.getElementById("stat-time").textContent = elapsed + "s";
+  document.getElementById("stat-name").textContent = state.kelas;
+
+  let badge = "Keep Practicing";
+  if(percent >= 90) badge = "🏆 Master Communicator";
+  else if(percent >= 70) badge = "⭐ Confident Speaker";
+  else if(percent >= 50) badge = "📈 Getting There";
+  document.getElementById("final-badge").textContent = badge;
+
+  state._percent = percent;
+  state._elapsed = elapsed;
+}
+
+document.getElementById("btn-send").addEventListener("click", sendResult);
+document.getElementById("btn-restart").addEventListener("click", () => location.reload());
+
+function sendResult(){
+  const statusEl = document.getElementById("send-status");
+  const sendBtn = document.getElementById("btn-send");
+
+  if(!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.indexOf("PASTE_URL") !== -1){
+    statusEl.textContent = "Belum terhubung ke Google Sheet. Lihat panduan pengaturan untuk gurumu.";
+    statusEl.className = "send-status err";
+    return;
+  }
+
+  sendBtn.disabled = true;
+  statusEl.textContent = "Mengirim hasil...";
+  statusEl.className = "send-status";
+
+  const payload = new URLSearchParams({
+    nama: state.nama,
+    kelas: state.kelas,
+    skor: state.score,
+    total: QUESTIONS.length,
+    persentase: state._percent,
+    waktu: state._elapsed
+  });
+
+  fetch(GOOGLE_SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: payload.toString()
+  }).then(() => {
+    statusEl.textContent = "✔ Hasil berhasil dikirim ke gurumu.";
+    statusEl.className = "send-status ok";
+    sendBtn.textContent = "Terkirim";
+  }).catch(() => {
+    statusEl.textContent = "Gagal mengirim. Periksa koneksi internet dan coba lagi.";
+    statusEl.className = "send-status err";
+    sendBtn.disabled = false;
+  });
+}
+</script>
+</body>
+</html>
